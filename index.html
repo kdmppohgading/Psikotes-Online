@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{--merah:#b3121f;--tua:#8c0e18;--tinta:#1c2430;--redup:#4b5563;--latar:#f4f5f7;--kertas:#fff;--garis:#c3c9d2;--pilih:#fdecee;--fokus:#1d5fd1;--hijau:#146c2e;color-scheme:only light}
-*{box-sizing:border-box}
+*,*::before{box-sizing:border-box}
 html{scroll-padding:calc(76px + env(safe-area-inset-top)) 0 100px}
 body{margin:0;background:var(--latar);color:var(--tinta);font:16px/1.55 'Plus Jakarta Sans',system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 header{position:sticky;top:0;z-index:2;background:var(--merah);color:#fff;padding:calc(8px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));display:flex;align-items:center;gap:12px;font-weight:600;min-height:56px;box-shadow:0 2px 8px #0002}
@@ -40,6 +40,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--fokus);outline-
 .utama{width:100%;margin-top:16px;background:var(--merah);border-color:var(--merah);color:#fff;font-weight:800}
 .o{display:grid;gap:8px;margin-top:12px}
 .o.dua{grid-template-columns:repeat(2,minmax(0,1fr))}
+.o.dua button{padding:10px 12px;gap:10px}
 .o button{display:flex;align-items:center;gap:12px;text-align:left;min-width:0;overflow-wrap:anywhere}
 .o button::before{content:'';width:20px;height:20px;flex:none;border:2px solid #7b8494;border-radius:50%;background:#fff}
 .o button[aria-pressed=true]{border-color:var(--merah);background:var(--pilih);font-weight:600}
@@ -63,6 +64,14 @@ dialog{width:min(92vw,420px);border:1px solid var(--garis);border-radius:12px;ba
 dialog::backdrop{background:#000a}
 dialog .utama{margin:8px 0 0}
 dialog button{width:100%}
+#nomor{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px;margin:12px 0}
+#nomor button{padding:0}
+#nomor button.terisi{background:var(--merah);border-color:var(--merah);color:#fff}
+#nomor button.ragu{background:#ffe8a3;border-color:#8a6500;color:#4a3500}
+.ragu-btn{margin-top:12px;font-size:.875rem}
+.ragu-btn[aria-pressed=true]{background:#ffe8a3;border-color:#8a6500;color:#4a3500}
+#bar button{padding:8px 10px;font-size:.875rem}
+#status{display:block;font-weight:400}
 [hidden]{display:none!important}
 video{width:48px;height:36px;object-fit:cover;border-radius:4px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -77,14 +86,15 @@ video{width:48px;height:36px;object-fit:cover;border-radius:4px}
 <body>
 <header><span id="judul">Seleksi Pegawai KDKMP</span><span id="jam"></span><video id="kamera" autoplay muted playsinline hidden></video></header>
 <main id="isi"></main>
-<div id="bar" hidden><div><div id="maju"><span id="hitung"></span> <span id="putus" role="status"></span><progress id="prog" aria-label="Soal terjawab"></progress></div><button type="button" id="kosong">Soal kosong</button></div></div>
+<div id="bar" hidden><div><div id="maju"><span id="hitung"></span> <span id="putus" role="status"></span> <span id="status"></span><progress id="prog" aria-label="Soal terjawab"></progress></div><button type="button" id="daftar">Daftar</button><button type="button" id="kosong">Soal kosong</button></div></div>
 <div id="info" class="sr" role="status"></div>
 <dialog id="tanya" aria-labelledby="tj"><h2 id="tj">Kirim bagian ini?</h2><p id="ti"></p><button type="button" id="batal" autofocus>Periksa lagi</button><button type="button" id="ya" class="utama">Kirim sekarang</button></dialog>
+<dialog id="peta" aria-labelledby="pj"><h2 id="pj">Daftar soal</h2><p class="bantu">Merah: terjawab. Kuning: ragu.</p><div id="nomor"></div><button type="button" class="utama" id="tutup">Tutup</button></dialog>
 <div id="pesan" role="alert" hidden></div>
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbzJNHYyoXjgVSuxJ7iH9CHfewLlU7T5vaWnYJeyezH2gfxk15dDu3tiZNVz0Pz2ROVwRQ/exec';
 const $ = s => document.querySelector(s);
-let token = '', info, B = null, jawab = {}, keluar = 0, akhir = 0, jeda, cadang, sibuk = false, macet = false, sisaLalu = Infinity, hilang = 0, wake, potret, sudahLatihan = new Set(), daftarSoal = [];
+let ragu = {}, tunda, pergi = false, token = '', info, B = null, jawab = {}, keluar = 0, akhir = 0, jeda, cadang, sibuk = false, macet = false, sisaLalu = Infinity, hilang = 0, wake, potret, sudahLatihan = new Set(), daftarSoal = [];
 const simpanLokal = (k,v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 const ambilLokal = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 let kunci = ambilLokal('perangkat');
@@ -106,11 +116,12 @@ function pesan(teks, tombol) {
 }
 async function api(aksi, tambah = {}, coba = 5) {
   for (let i = 0; i < coba; i++) {
+    const batas = new AbortController(), jam = setTimeout(() => batas.abort(), 25000);
     try {
-      const r = await (await fetch(API, {method:'POST', body:JSON.stringify({aksi, token, kunci, ...tambah})})).json();
+      const r = await (await fetch(API, {method:'POST', signal:batas.signal, body:JSON.stringify({aksi, token, kunci, ...tambah})})).json();
       if (!r.ulang) return r;
-    } catch (e) {}
-    await new Promise(ok => setTimeout(ok, 1000 * 2 ** i + Math.random() * 2000));
+    } catch (e) {} finally { clearTimeout(jam); }
+    if (i < coba - 1) await new Promise(ok => setTimeout(ok, 1000 * 2 ** i + Math.random() * 2000));
   }
   return {pesan:'Koneksi gagal. Periksa internet lalu coba lagi.'};
 }
@@ -125,7 +136,7 @@ async function nyalakanKamera() {
   try {
     v.srcObject = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user', width:320}});
     v.hidden = false; await v.play();
-  } catch (e) { pesan('Kamera tidak aktif. Izinkan kamera lalu muat ulang, atau lapor ke panitia. Keadaan ini tercatat.'); }
+  } catch (e) { pesan('Kamera tidak aktif. Izinkan kamera lalu tekan Aktifkan kamera, atau lapor ke panitia.'); }
 }
 function foto() {
   const v = $('#kamera');
@@ -153,7 +164,7 @@ function latihan(b) {
   });
   tampil(el('h1', {textContent:'Latihan ' + b.nama.toLowerCase()}),
     el('p', {textContent:'Tidak dinilai dan belum dihitung waktunya.'}), ...kartu,
-    el('button', {className:'utama', textContent:'Lanjut ke tes', onclick:() => { sudahLatihan.add(b.id); beranda(); }}));
+    el('button', {className:'utama', textContent:'Lanjut ke tes', onclick:() => { sudahLatihan.add(b.id); simpanLokal(token + 'latihan', [...sudahLatihan].join()); beranda(); }}));
 }
 function masuk() {
   const t = el('input', {type:'text', id:'t', maxLength:8, autocomplete:'off', spellcheck:false, enterKeyHint:'go'});
@@ -175,7 +186,7 @@ function masuk() {
     const r = await api('masuk'); b.disabled = false; b.textContent = 'Masuk';
     if (!r.ok) return salah(r.pesan, t);
     try { sessionStorage.setItem('token', token); } catch (e) {}
-    info = r; await nyalakanKamera(); beranda();
+    info = r; sudahLatihan = new Set((ambilLokal(token + 'latihan') || '').split(',')); await nyalakanKamera(); beranda();
   };
   $('#isi').replaceChildren(el('h1', {textContent:'Masukkan token Anda'}),
     el('form', {className:'kartu', onsubmit:kirimToken}, el('label', {htmlFor:'t', textContent:'Token dari panitia'}), t, el('p', {className:'bantu', id:'bantu', textContent:'8 karakter. Huruf besar atau kecil sama saja.'}),
@@ -195,7 +206,8 @@ function beranda() {
         el('li', {textContent:b.id === 'kepribadian' ? 'Pilih yang paling sesuai dengan diri Anda. Tidak ada jawaban benar atau salah.' : b.id === 'teliti' ? 'Tentukan apakah dua data sama persis. Jawaban salah mengurangi nilai.' : 'Pilih satu jawaban untuk tiap soal.'}),
         el('li', {textContent:'Jangan berpindah aplikasi atau tab. Keluar ketiga kali akan mengunci bagian ini.'}),
         el('li', {textContent:'Setelah dimulai, waktu terus berjalan.'}))),
-    el('button', {className:'utama', textContent:b.jalan ? 'Lanjutkan bagian ini' : 'Mulai bagian ini', onclick:e => { e.target.disabled = true; e.target.textContent = 'Memuat soal…'; mulai(b); }}));
+    el('button', {className:'utama', textContent:b.jalan ? 'Lanjutkan bagian ini' : 'Mulai bagian ini', onclick:e => { e.target.disabled = true; e.target.textContent = 'Memuat soal…'; mulai(b); }}),
+    el('button', {type:'button', className:'utama', textContent:'Aktifkan kamera', hidden:!!$('#kamera').srcObject?.active, onclick:async e => { await nyalakanKamera(); e.target.hidden = !!$('#kamera').srcObject?.active; }}));
 }
 
 async function mulai(b) {
@@ -206,7 +218,8 @@ async function mulai(b) {
   let lokal = {};
   try { lokal = JSON.parse(ambilLokal(token + b.id)) || {}; } catch (e) {}
   $('#pesan').hidden = true; sisaLalu = Infinity;
-  jawab = {...r.jawab, ...lokal.jawab};
+  jawab = {...r.jawab, ...lokal.jawab}; ragu = lokal.ragu || {};
+  $('#status').textContent = ''; jadwal();
   keluar = Math.max(r.keluar, lokal.keluar || 0);
   akhir = Date.now() + r.sisa * 1000;
   $('#judul').textContent = b.nama;
@@ -214,7 +227,7 @@ async function mulai(b) {
     const o = el('div', {className:q.d1 || q.svg ? 'o dua' : 'o'});
     q.o.forEach(([nilai, teks], n) => {
       const t = el('button', {type:'button', onclick:() => {
-        jawab[q.id] = nilai; catat(); perbarui();
+        jawab[q.id] = nilai; catat(); perbarui(); jadwal();
         [...o.children].forEach(x => x.setAttribute('aria-pressed', x === t));
         o.parentElement.classList.add('terisi');
       }}, q.svg ? gambar(teks, 'Pilihan ' + (n + 1)) : teks);
@@ -225,6 +238,8 @@ async function mulai(b) {
                      : [el('div', {className:'no', textContent:`Soal ${i+1}`}), el('div', {textContent:q.t})];
     if (q.svg) isi.push(gambar(q.svg));
     const f = el('fieldset', {id:'q' + i, className:jawab[q.id] ? 'terisi' : ''}, ...isi, o);
+    const rg = el('button', {type:'button', className:'ragu-btn', textContent:'Tandai ragu', onclick:() => { ragu[q.id] = !ragu[q.id]; rg.setAttribute('aria-pressed', ragu[q.id]); catat(); }});
+    rg.setAttribute('aria-pressed', !!ragu[q.id]); f.append(rg);
     f.setAttribute('aria-label', 'Soal ' + (i + 1));
     return f;
   }), el('button', {className:'utama', textContent:'Kirim bagian ini', onclick:konfirmasi}));
@@ -239,8 +254,26 @@ async function mulai(b) {
   setTimeout(foto, 5000);
   if (keluar >= 3) kirim();
 }
-const catat = () => simpanLokal(token + B.id, JSON.stringify({jawab, keluar}));
-const kirimCadangan = () => B && !sibuk && api('simpan', {bagian:B.id, jawab, keluar}, 1);
+const catat = () => simpanLokal(token + B.id, JSON.stringify({jawab, keluar, ragu}));
+async function kirimCadangan() {
+  clearTimeout(tunda); tunda = 0;
+  if (!B || sibuk || macet) return;
+  const bagian = B.id, isi = JSON.stringify(jawab);
+  const r = await api('simpan', {bagian, jawab, keluar}, 1);
+  if (B?.id === bagian) $('#status').textContent = r.ok && isi === JSON.stringify(jawab) ? 'Tersimpan ✓' : 'Belum tersimpan di server';
+}
+function jadwal() {
+  $('#status').textContent = 'Belum tersimpan di server';
+  tunda ||= setTimeout(kirimCadangan, 30000 + Math.random() * 15000);
+}
+function peta() {
+  $('#nomor').replaceChildren(...daftarSoal.map((q, i) => {
+    const t = el('button', {type:'button', textContent:i + 1, className:ragu[q.id] ? 'ragu' : jawab[q.id] ? 'terisi' : '', onclick:() => { $('#peta').close(); $('#q' + i).scrollIntoView(); $('#q' + i + ' button').focus({preventScroll:true}); }});
+    t.setAttribute('aria-label', `Soal ${i + 1}, ${jawab[q.id] ? 'terjawab' : 'kosong'}${ragu[q.id] ? ', ragu' : ''}`);
+    return t;
+  }));
+  $('#peta').showModal();
+}
 function detik() {
   const s = Math.max(0, Math.round((akhir - Date.now()) / 1000));
   $('#jam').classList.toggle('kritis', s <= 60);
@@ -271,7 +304,7 @@ function konfirmasi() {
 }
 async function kirim() {
   if (!B || sibuk) return;
-  sibuk = true; macet = false; clearInterval(jeda); $('#jam').textContent = ''; $('#jam').className = ''; $('#tanya').close(); $('#bar').hidden = true;
+  sibuk = true; macet = false; clearInterval(jeda); $('#jam').textContent = ''; $('#jam').className = ''; $('#tanya').close(); $('#peta').close(); clearTimeout(tunda); tunda = 0; $('#bar').hidden = true;
   const data = {bagian:B.id, jawab, keluar};
   tampil(el('p', {className:'muat', role:'status', textContent:'Mengirim jawaban. Jangan tutup halaman ini.'}));
   const r = await api('kirim', data);
@@ -288,16 +321,20 @@ async function segarkan() {
 
 function catatKeluar() {
   if (!B || sibuk || macet || Date.now() - hilang < 2000) return;
-  hilang = Date.now(); keluar++; catat(); $('#tanya').close();
+  hilang = Date.now(); keluar++; catat(); $('#tanya').close(); $('#peta').close();
   if (keluar >= 3) { pesan('Anda keluar 3 kali. Bagian ini dikirim dan dikunci.'); return kirim(); }
   kirimCadangan();
   pesan(`Anda keluar dari halaman tes (${keluar} dari 3). Kejadian ini dicatat.`, 'Kembali mengerjakan');
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) catatKeluar(); else if (B) navigator.wakeLock?.request('screen').then(w => wake = w).catch(() => {}); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (!pergi) catatKeluar(); } else if (B) navigator.wakeLock?.request('screen').then(w => wake = w).catch(() => {}); });
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) catatKeluar(); });
+addEventListener('pagehide', () => pergi = true);
+addEventListener('pageshow', () => pergi = false);
 ['copy','cut','contextmenu'].forEach(n => document.addEventListener(n, e => e.preventDefault()));
 addEventListener('beforeunload', e => { if (B) e.preventDefault(); });
 $('#kosong').onclick = keKosong;
+$('#daftar').onclick = peta;
+$('#tutup').onclick = () => $('#peta').close();
 $('#batal').onclick = () => $('#tanya').close();
 $('#ya').onclick = kirim;
 addEventListener('offline', () => $('#putus').textContent = '· Internet putus, jangan tutup halaman');
