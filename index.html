@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tes Seleksi Pegawai KDKMP</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--merah:#b3121f;--tinta:#1c2430;--latar:#f3f4f6;--kertas:#fff;--garis:#c9ced6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--latar);color:var(--tinta);font:16px/1.55 'Plus Jakarta Sans',system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+header{position:sticky;top:0;z-index:2;background:var(--merah);color:#fff;border-bottom:6px solid #fff;padding:10px 16px;display:flex;justify-content:space-between;gap:12px;font-weight:600}
+#jam{font-variant-numeric:tabular-nums;font-size:1.25rem;font-weight:800}
+main{max-width:640px;margin:auto;padding:16px}
+h1{font-size:1.5rem;line-height:1.25}
+input[type=text]{width:100%;padding:14px;font:inherit;border:2px solid var(--garis);border-radius:8px;text-transform:uppercase;user-select:text;-webkit-user-select:text}
+button{font:inherit;min-height:48px;padding:10px 16px;border-radius:8px;border:2px solid var(--garis);background:var(--kertas);color:var(--tinta);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #1d5fd1;outline-offset:2px}
+.utama{width:100%;margin-top:16px;background:var(--merah);border-color:var(--merah);color:#fff;font-weight:800}
+fieldset{background:var(--kertas);border:0;border-radius:10px;margin:0 0 14px;padding:14px}
+.o{display:grid;gap:8px;margin-top:10px}
+.o.dua{grid-template-columns:1fr 1fr}
+.o button{text-align:left}
+.o button[aria-pressed=true]{border-color:var(--merah);background:#fdecee;font-weight:600}
+img{max-width:100%;display:block}
+.o img{width:96px}
+#pesan{position:fixed;left:12px;right:12px;bottom:12px;z-index:3;background:var(--tinta);color:#fff;padding:14px;border-radius:10px;max-width:616px;margin:auto}
+[hidden]{display:none!important}
+video{width:48px;height:36px;object-fit:cover;border-radius:4px}
+</style>
+</head>
+<body>
+<header><span id="judul">Seleksi Pegawai KDKMP</span><span id="jam"></span><video id="kamera" autoplay muted playsinline hidden></video></header>
+<main id="isi"></main>
+<div id="pesan" role="alert" hidden></div>
+<script>
+const API = 'TEMPEL_URL_APPS_SCRIPT_DI_SINI';
+const $ = s => document.querySelector(s);
+let token = '', info, B = null, jawab = {}, keluar = 0, akhir = 0, jeda, cadang, sibuk = false, hilang = 0, wake, potret, sudahLatihan = false;
+const simpanLokal = (k,v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const ambilLokal = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+let kunci = ambilLokal('perangkat');
+if (!kunci) { kunci = Date.now().toString(36) + Math.random().toString(36).slice(2, 12); simpanLokal('perangkat', kunci); }
+
+function el(tag, attr = {}, ...anak) {
+  const e = Object.assign(document.createElement(tag), attr);
+  e.append(...anak); return e;
+}
+function pesan(teks, tombol) {
+  const p = $('#pesan'); p.replaceChildren(teks); p.hidden = false;
+  p.append(el('button', {textContent:tombol || 'Mengerti', onclick:() => { p.hidden = true; if (B) layarPenuh(); }, style:'display:block;margin-top:8px'}));
+}
+async function api(aksi, tambah = {}, coba = 5) {
+  for (let i = 0; i < coba; i++) {
+    try {
+      const r = await (await fetch(API, {method:'POST', body:JSON.stringify({aksi, token, kunci, ...tambah})})).json();
+      if (!r.ulang) return r;
+    } catch (e) {}
+    await new Promise(ok => setTimeout(ok, 1000 * 2 ** i + Math.random() * 2000));
+  }
+  return {pesan:'Koneksi gagal. Periksa internet lalu coba lagi.'};
+}
+function layarPenuh() {
+  document.documentElement.requestFullscreen?.().catch(() => {});
+  navigator.wakeLock?.request('screen').then(w => wake = w).catch(() => {});
+}
+
+async function nyalakanKamera() {
+  const v = $('#kamera');
+  if (v.srcObject?.active) return;
+  try {
+    v.srcObject = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user', width:320}});
+    v.hidden = false; await v.play();
+  } catch (e) { pesan('Kamera tidak aktif. Izinkan kamera lalu muat ulang, atau lapor ke panitia. Keadaan ini tercatat.'); }
+}
+function foto() {
+  const v = $('#kamera');
+  if (!B || !v.videoWidth) return;
+  const c = el('canvas', {width:320, height:Math.round(320 * v.videoHeight / v.videoWidth)});
+  c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+  api('foto', {foto:c.toDataURL('image/jpeg', .5).split(',')[1]}, 1);
+}
+function latihan() {
+  $('#isi').replaceChildren(el('h1', {textContent:'Latihan dulu'}), el('p', {textContent:'Tiga soal ini tidak dinilai.'}),
+    ...info.latihan.map(q => {
+      const hasil = el('p', {role:'status'}), o = el('div', {className:'o'});
+      ['A','B','C','D'].forEach(h => o.append(el('button', {textContent:q['opsi_' + h.toLowerCase()], onclick:() => {
+        hasil.textContent = h === q.kunci ? 'Benar.' : `Belum tepat. Jawabannya: ${q['opsi_' + q.kunci.toLowerCase()]}.`;
+      }})));
+      return el('fieldset', {}, q.soal, o, hasil);
+    }),
+    el('button', {className:'utama', textContent:'Selesai latihan', onclick:() => { sudahLatihan = true; beranda(); }}));
+}
+function masuk() {
+  const t = el('input', {type:'text', id:'t', maxLength:8, autocomplete:'off'});
+  const s = el('input', {type:'checkbox', id:'s'});
+  const b = el('button', {className:'utama', textContent:'Masuk', onclick:async () => {
+    if (!s.checked) return pesan('Centang persetujuan terlebih dahulu.');
+    token = t.value.trim().toUpperCase(); b.disabled = true;
+    const r = await api('masuk'); b.disabled = false;
+    if (!r.ok) return pesan(r.pesan);
+    info = r; await nyalakanKamera(); beranda();
+  }});
+  $('#isi').replaceChildren(el('h1', {textContent:'Masukkan token Anda'}), el('label', {htmlFor:'t', textContent:'Token dari panitia'}), t,
+    el('p', {}, s, ' Saya mengerjakan sendiri. Saya setuju jawaban, catatan keluar halaman, dan foto kamera berkala disimpan untuk seleksi dan hanya dilihat panitia.'), b);
+}
+
+function beranda() {
+  B = null; clearInterval(jeda); clearInterval(cadang); clearInterval(potret); $('#jam').textContent = '';
+  $('#judul').textContent = 'Seleksi Pegawai KDKMP';
+  if (info.ke === 0 && !sudahLatihan) return latihan();
+  if (info.ke < 0) { wake?.release(); $('#kamera').srcObject?.getTracks().forEach(t => t.stop()); $('#kamera').hidden = true; return $('#isi').replaceChildren(el('h1', {textContent:'Tes selesai'}), el('p', {textContent:'Semua jawaban sudah terkirim. Hasil disampaikan oleh panitia.'})); }
+  const b = info.bagian[info.ke];
+  $('#isi').replaceChildren(el('h1', {textContent:`Halo, ${info.nama}`}),
+    el('p', {textContent:`Bagian ${info.ke + 1} dari ${info.bagian.length}: ${b.nama}. ${b.jumlah} soal, ${b.menit} menit.`}),
+    el('p', {textContent:b.id === 'kepribadian' ? 'Pilih yang paling sesuai dengan diri Anda. Tidak ada jawaban benar atau salah.' : b.id === 'teliti' ? 'Tentukan apakah dua data sama persis. Jawaban salah mengurangi nilai.' : 'Pilih satu jawaban untuk tiap soal.'}),
+    el('p', {textContent:'Jangan berpindah aplikasi atau tab. Keluar ketiga kali akan mengunci bagian ini. Waktu terus berjalan.'}),
+    el('button', {className:'utama', textContent:'Mulai bagian ini', onclick:e => { e.target.disabled = true; mulai(b); }}));
+}
+
+async function mulai(b) {
+  layarPenuh();
+  const r = await api('mulai', {bagian:b.id});
+  if (!r.soal) { if (r.ok) return segarkan(); beranda(); return pesan(r.pesan); }
+  B = b;
+  const lokal = JSON.parse(ambilLokal(token + b.id) || '{}');
+  jawab = {...r.jawab, ...lokal.jawab};
+  keluar = Math.max(r.keluar, lokal.keluar || 0);
+  akhir = Date.now() + r.sisa * 1000;
+  $('#judul').textContent = b.nama;
+  const gambar = s => el('img', {src:'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s), alt:'Gambar soal'});
+  $('#isi').replaceChildren(...r.soal.map((q, i) => {
+    const o = el('div', {className:q.d1 ? 'o dua' : 'o'});
+    q.o.forEach(([nilai, teks]) => {
+      const t = el('button', {type:'button', onclick:() => {
+        jawab[q.id] = nilai; catat();
+        [...o.children].forEach(x => x.setAttribute('aria-pressed', x === t));
+      }}, q.svg ? gambar(teks) : teks);
+      t.setAttribute('aria-pressed', jawab[q.id] === nilai);
+      o.append(t);
+    });
+    const isi = q.d1 ? [el('div', {textContent:`${i+1}. ${q.d1}`}), el('div', {textContent:q.d2, style:'padding-left:1.6em'})]
+                     : [el('div', {textContent:`${i+1}. ${q.t}`})];
+    if (q.svg) isi.push(gambar(q.svg));
+    return el('fieldset', {}, ...isi, o);
+  }), el('button', {className:'utama', textContent:'Kirim bagian ini', onclick:konfirmasi}));
+  scrollTo(0, 0);
+  clearInterval(jeda); clearInterval(cadang);
+  jeda = setInterval(detik, 500); detik();
+  cadang = setInterval(kirimCadangan, 110000 + Math.random() * 20000);
+  clearInterval(potret);
+  potret = setInterval(foto, 170000 + Math.random() * 20000);
+  setTimeout(foto, 5000);
+  if (keluar >= 3) kirim();
+}
+const catat = () => simpanLokal(token + B.id, JSON.stringify({jawab, keluar}));
+const kirimCadangan = () => B && !sibuk && api('simpan', {bagian:B.id, jawab, keluar}, 1);
+function detik() {
+  const s = Math.max(0, Math.round((akhir - Date.now()) / 1000));
+  $('#jam').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  if (!s) kirim();
+}
+function konfirmasi(e) {
+  const t = e.target;
+  if (t.dataset.yakin) return kirim();
+  t.dataset.yakin = 1; t.textContent = `Terjawab ${Object.keys(jawab).length} dari ${B.jumlah}. Ketuk lagi untuk mengirim`;
+}
+async function kirim() {
+  if (!B || sibuk) return;
+  sibuk = true; clearInterval(jeda);
+  const data = {bagian:B.id, jawab, keluar};
+  $('#isi').replaceChildren(el('p', {textContent:'Mengirim jawaban. Jangan tutup halaman ini.'}));
+  const r = await api('kirim', data);
+  sibuk = false;
+  if (!r.ok) return $('#isi').replaceChildren(el('p', {textContent:r.pesan}), el('button', {className:'utama', textContent:'Kirim ulang', onclick:kirim}));
+  segarkan();
+}
+async function segarkan() {
+  const r = await api('masuk');
+  if (!r.ok) return pesan(r.pesan);
+  info = r; beranda();
+}
+
+function catatKeluar() {
+  if (!B || sibuk || Date.now() - hilang < 2000) return;
+  hilang = Date.now(); keluar++; catat();
+  if (keluar >= 3) { pesan('Anda keluar 3 kali. Bagian ini dikirim dan dikunci.'); return kirim(); }
+  kirimCadangan();
+  pesan(`Anda keluar dari halaman tes (${keluar} dari 3). Kejadian ini dicatat.`, 'Kembali mengerjakan');
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) catatKeluar(); else if (B) navigator.wakeLock?.request('screen').then(w => wake = w).catch(() => {}); });
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) catatKeluar(); });
+['copy','cut','contextmenu'].forEach(n => document.addEventListener(n, e => e.preventDefault()));
+addEventListener('beforeunload', e => { if (B) e.preventDefault(); });
+masuk();
+</script>
+</body>
+</html>
