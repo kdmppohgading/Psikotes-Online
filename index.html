@@ -73,6 +73,12 @@ dialog button{width:100%}
 #bar button{padding:8px 10px;font-size:.875rem}
 #status{display:block;font-weight:400}
 #tw{background:#fff4cc;color:#4a3500;border-radius:8px;padding:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.tata{padding-left:22px;margin:12px 0 0}
+.tata li+li{margin-top:8px}
+.akhir{text-align:center;padding:32px 20px}
+.akhir svg{width:64px;height:64px;color:var(--hijau)}
+.akhir h1{margin:12px 0 8px}
+.umum{background:#eef4ff;border:1px solid #b7ccf2;border-radius:8px;padding:16px;margin:20px 0;font-weight:600}
 [hidden]{display:none!important}
 video{width:48px;height:36px;object-fit:cover;border-radius:4px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -187,17 +193,36 @@ function masuk() {
     const r = await api('masuk'); b.disabled = false; b.textContent = 'Masuk';
     if (!r.ok) return salah(r.pesan, t);
     try { sessionStorage.setItem('token', token); } catch (e) {}
-    info = r; sudahLatihan = new Set((ambilLokal(token + 'latihan') || '').split(',')); await nyalakanKamera(); beranda();
+    info = r; sudahLatihan = new Set((ambilLokal(token + 'latihan') || '').split(',')); if (r.ke >= 0) await nyalakanKamera(); beranda();
   };
-  $('#isi').replaceChildren(el('h1', {textContent:'Masukkan token Anda'}),
+  const aturan = ['Siapkan tempat yang tenang, internet stabil, dan baterai yang cukup.',
+    'Izinkan akses kamera. Foto diambil berkala selama tes.',
+    'Kerjakan sendiri. Dilarang meminta bantuan, menyalin, atau memotret soal.',
+    'Gunakan satu perangkat. Token terkunci pada perangkat pertama yang dipakai.',
+    'Jangan berpindah aplikasi atau tab. Keluar ketiga kali akan mengunci bagian yang dikerjakan.',
+    'Waktu terus berjalan setelah bagian dimulai. Jawaban terkirim tidak bisa diubah.'];
+  $('#isi').replaceChildren(el('h1', {textContent:'Selamat datang'}),
+    el('p', {textContent:'Anda akan mengikuti Tes Seleksi Pegawai KDKMP. Baca tata tertib berikut, lalu masukkan token.'}),
+    el('section', {className:'kartu'}, el('h2', {textContent:'Aturan dan tata tertib'}), el('ol', {className:'tata'}, ...aturan.map(x => el('li', {textContent:x})))),
     el('form', {className:'kartu', onsubmit:kirimToken}, el('label', {htmlFor:'t', textContent:'Token dari panitia'}), t, el('p', {className:'bantu', id:'bantu', textContent:'8 karakter. Huruf besar atau kecil sama saja.'}),
-      el('label', {className:'setuju'}, s, el('span', {textContent:'Saya mengerjakan sendiri. Saya setuju jawaban, catatan keluar halaman, dan foto kamera berkala disimpan untuk seleksi dan hanya dilihat panitia.'})), galat, b));
+      el('label', {className:'setuju'}, s, el('span', {textContent:'Saya sudah membaca tata tertib dan akan mengerjakan sendiri. Saya setuju jawaban, catatan keluar halaman, dan foto kamera berkala disimpan untuk seleksi dan hanya dilihat panitia.'})), galat, b));
 }
 
+function selesai() {
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  try { sessionStorage.removeItem('token'); } catch (e) {}
+  const kartu = el('section', {className:'kartu akhir'});
+  kartu.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg>';
+  kartu.append(el('h1', {textContent:`Terima kasih, ${info.nama}`}),
+    el('p', {textContent:'Anda telah menyelesaikan seluruh rangkaian tes. Semua jawaban sudah terkirim.'}),
+    el('p', {className:'umum', textContent:'Pengumuman hasil akan disampaikan paling lambat 7 hari kerja melalui email atau WhatsApp.'}),
+    el('p', {className:'bantu', textContent:'Halaman ini sudah boleh ditutup.'}));
+  tampil(kartu);
+}
 function beranda() {
   B = null; macet = false; $('#pesan').hidden = true; $('#bar').hidden = true; $('#tanya').close(); $('#jam').className = ''; clearInterval(jeda); clearTimeout(tunda); tunda = 0; clearInterval(potret); $('#jam').textContent = '';
   $('#judul').textContent = 'Seleksi Pegawai KDKMP';
-  if (info.ke < 0) { wake?.release(); $('#kamera').srcObject?.getTracks().forEach(t => t.stop()); $('#kamera').hidden = true; return tampil(el('h1', {textContent:'Tes selesai'}), el('p', {textContent:'Semua jawaban sudah terkirim. Hasil disampaikan oleh panitia.'})); }
+  if (info.ke < 0) { wake?.release(); $('#kamera').srcObject?.getTracks().forEach(t => t.stop()); $('#kamera').hidden = true; return selesai(); }
   const b = info.bagian[info.ke];
   const perluLatihan = b.latihan && !b.jalan && !sudahLatihan.has(b.id);
   tampil(el('h1', {textContent:`Halo, ${info.nama}`}),
