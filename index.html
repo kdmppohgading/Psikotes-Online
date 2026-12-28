@@ -99,9 +99,9 @@ video{width:48px;height:36px;object-fit:cover;border-radius:4px}
 <dialog id="peta" aria-labelledby="pj"><h2 id="pj">Daftar soal</h2><p class="bantu">Merah: terjawab. Kuning: ragu.</p><div id="nomor"></div><button type="button" class="utama" id="tutup">Tutup</button></dialog>
 <div id="pesan" role="alert" hidden></div>
 <script>
-const API = 'https://script.google.com/macros/s/AKfycbzJNHYyoXjgVSuxJ7iH9CHfewLlU7T5vaWnYJeyezH2gfxk15dDu3tiZNVz0Pz2ROVwRQ/exec';
+const API = 'https://script.google.com/macros/s/AKfycbxTSDnov-oTaOS9PTlNF19WX8MYmMw4u0Ya0SLX1itdZ7y5L_Yc87pAx9aD8j7Dbbq3/exec';
 const $ = s => document.querySelector(s);
-let ragu = {}, tunda, pergi = false, token = '', info, B = null, jawab = {}, keluar = 0, akhir = 0, jeda, tersimpan = '', sibuk = false, macet = false, sisaLalu = Infinity, hilang = 0, wake, potret, sudahLatihan = new Set(), daftarSoal = [];
+let ragu = {}, tunda, pergi = false, token = '', info, B = null, jawab = {}, keluar = 0, akhir = 0, jeda, tersimpan = '', sibuk = false, macet = false, sisaLalu = Infinity, batasWaspada = 300, hilang = 0, wake, potret, sudahLatihan = new Set(), daftarSoal = [];
 const simpanLokal = (k,v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 const ambilLokal = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 let kunci = ambilLokal('perangkat');
@@ -229,7 +229,7 @@ function beranda() {
     el('div', {className:'kartu'}, el('h2', {textContent:`Bagian ${info.ke + 1} dari ${info.bagian.length}: ${b.nama}`}),
       el('p', {textContent:`${b.jumlah} soal · ${b.menit} menit`}),
       el('ul', {className:'info'},
-        el('li', {textContent:b.id === 'kepribadian' ? 'Pilih yang paling sesuai dengan diri Anda. Tidak ada jawaban benar atau salah.' : b.id === 'teliti' ? 'Tentukan apakah dua data sama persis. Jawaban salah mengurangi nilai.' : 'Pilih satu jawaban untuk tiap soal.'}),
+        el('li', {textContent:b.id === 'kepribadian' ? 'Pilih yang paling sesuai dengan diri Anda. Tidak ada jawaban benar atau salah.' : b.id === 'teliti' ? 'Tentukan apakah dua data sama persis. Jawaban salah mengurangi nilai, jadi jangan menebak.' : b.id === 'situasi' ? 'Pilih tindakan yang paling tepat. Setiap pilihan punya nilai berbeda, jadi jawab semua soal.' : 'Pilih satu jawaban untuk tiap soal. Jawaban salah tidak mengurangi nilai, jadi jawab semua soal.'}),
         el('li', {textContent:'Jangan berpindah aplikasi atau tab. Keluar ketiga kali akan mengunci bagian ini.'}),
         el('li', {textContent:'Setelah dimulai, waktu terus berjalan.'}))),
     el('button', {className:'utama', textContent:b.jalan ? 'Lanjutkan bagian ini' : perluLatihan ? 'Lanjut ke latihan' : 'Mulai bagian ini', onclick:e => perluLatihan ? latihan(b) : muat(e.target, b)}),
@@ -250,12 +250,15 @@ async function mulai(b) {
   keluar = Math.max(r.keluar, lokal.keluar || 0);
   tersimpan = JSON.stringify([r.jawab, r.keluar]);
   akhir = Date.now() + r.sisa * 1000;
+  batasWaspada = Math.min(300, info.bagian[info.ke].menit * 15);
   $('#judul').textContent = b.nama;
   $('#isi').replaceChildren(...r.soal.map((q, i) => {
     const o = el('div', {className:q.d1 || q.svg ? 'o dua' : 'o'});
     q.o.forEach(([nilai, teks], n) => {
       const t = el('button', {type:'button', onclick:() => {
+        const baru = !jawab[q.id];
         jawab[q.id] = nilai; catat(); perbarui(); jadwal();
+        if (baru && q.d1) o.parentElement.nextElementSibling?.scrollIntoView({block:'start'});
         [...o.children].forEach(x => x.setAttribute('aria-pressed', x === t));
         o.parentElement.classList.add('terisi');
       }}, q.svg ? gambar(teks, 'Pilihan ' + (n + 1)) : teks);
@@ -309,7 +312,7 @@ function peta() {
 function detik() {
   const s = Math.max(0, Math.round((akhir - Date.now()) / 1000));
   $('#jam').classList.toggle('kritis', s <= 60);
-  $('#jam').classList.toggle('waspada', s <= 300 && s > 60);
+  $('#jam').classList.toggle('waspada', s <= batasWaspada && s > 60);
   for (const m of [300, 60]) if (sisaLalu > m && s <= m && s > 0) $('#info').textContent = `Sisa waktu ${m / 60} menit.`;
   sisaLalu = s;
   if ($('#tanya').open) ingatkan(s);
