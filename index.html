@@ -3,49 +3,62 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#b3121f">
 <title>Tes Seleksi Pegawai KDKMP</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--merah:#b3121f;--aksen:#b3121f;--tinta:#1c2430;--redup:#56606e;--latar:#f3f4f6;--kertas:#fff;--garis:#c3c9d2;--pilih:#fdecee;--fokus:#1d5fd1;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root{--aksen:#ff8a92;--tinta:#eef0f4;--redup:#aeb6c4;--latar:#12151b;--kertas:#1c212a;--garis:#444d5c;--pilih:#3a2027;--fokus:#8ab4ff}}
+:root{--merah:#b3121f;--tua:#8c0e18;--tinta:#1c2430;--redup:#4b5563;--latar:#f4f5f7;--kertas:#fff;--garis:#c3c9d2;--pilih:#fdecee;--fokus:#1d5fd1;--hijau:#146c2e;color-scheme:only light}
 *{box-sizing:border-box}
-body{margin:0;background:var(--latar);color:var(--tinta);font:16px/1.55 'Plus Jakarta Sans',system-ui,sans-serif;user-select:none;-webkit-user-select:none}
-header{position:sticky;top:0;z-index:2;background:var(--merah);color:#fff;border-bottom:4px solid #fff;padding:8px 16px;display:flex;align-items:center;gap:12px;font-weight:600;min-height:56px}
+html{scroll-padding:calc(76px + env(safe-area-inset-top)) 0 100px}
+body{margin:0;background:var(--latar);color:var(--tinta);font:16px/1.55 'Plus Jakarta Sans',system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+header{position:sticky;top:0;z-index:2;background:var(--merah);color:#fff;padding:calc(8px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));display:flex;align-items:center;gap:12px;font-weight:600;min-height:56px;box-shadow:0 2px 8px #0002}
 #judul{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#jam{font-variant-numeric:tabular-nums;font-size:1.25rem;font-weight:800;border-radius:8px;padding:0 8px}
+#jam{font-variant-numeric:tabular-nums;font-size:1.25rem;font-weight:800;border-radius:8px;padding:2px 10px;background:#0003}
 #jam:empty{display:none}
+#jam.waspada{background:#ffe8a3;color:#4a3500}
 #jam.kritis{background:#fff;color:var(--merah)}
-main{max-width:640px;margin:auto;padding:20px 16px 32px}
-h1{font-size:1.5rem;line-height:1.25;margin:0 0 12px}
+main{max-width:640px;margin:auto;padding:24px 16px 40px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 16px;overflow-wrap:anywhere}
+h1:focus{outline:none}
 h2{font-size:1.2rem;margin:0}
-.kartu,fieldset{background:var(--kertas);border:1px solid var(--garis);border-radius:12px;margin:0 0 16px;padding:16px;min-width:0;scroll-margin-top:72px}
+.kartu,fieldset{background:var(--kertas);border:1px solid var(--garis);border-radius:12px;margin:0 0 16px;padding:16px;min-width:0}
+fieldset.terisi{border-left:5px solid var(--merah)}
+.no{font-size:.875rem;font-weight:800;color:var(--redup);margin-bottom:4px}
 label{display:block;font-weight:600}
-input[type=text]{width:100%;margin-top:6px;padding:14px;font:800 1.25rem ui-monospace,monospace;letter-spacing:.2em;text-align:center;text-transform:uppercase;background:var(--kertas);color:var(--tinta);border:2px solid var(--garis);border-radius:8px;user-select:text;-webkit-user-select:text}
-.setuju{display:flex;gap:12px;font-weight:400;margin-top:16px}
-.setuju input{width:24px;height:24px;flex:none;accent-color:var(--merah)}
-.galat{color:var(--aksen);font-weight:600;margin:12px 0 0}
+.bantu{margin:4px 0 0;color:var(--redup);font-size:.875rem}
+input[type=text]{width:100%;margin-top:8px;padding:14px;font:800 1.25rem ui-monospace,monospace;letter-spacing:.2em;text-align:center;text-transform:uppercase;background:#fff;color:var(--tinta);border:2px solid #7b8494;border-radius:8px;user-select:text;-webkit-user-select:text}
+input[aria-invalid=true]{border-color:var(--merah)}
+.setuju{display:flex;gap:12px;font-weight:400;margin-top:16px;cursor:pointer}
+.setuju input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--merah)}
+.galat{color:var(--merah);font-weight:600;margin:12px 0 0}
 .galat:empty,.hasil:empty{display:none}
-button{font:inherit;min-height:48px;padding:10px 16px;border-radius:8px;border:2px solid var(--garis);background:var(--kertas);color:var(--tinta);cursor:pointer;touch-action:manipulation}
-button:active{transform:scale(.98)}
-button:disabled{opacity:.6;cursor:wait}
+button{font:inherit;min-height:48px;padding:10px 16px;border-radius:8px;border:2px solid var(--garis);background:var(--kertas);color:var(--tinta);cursor:pointer;touch-action:manipulation;transition:background-color .15s,border-color .15s,transform .1s}
+button:active:enabled{transform:scale(.98)}
+button:disabled{opacity:.6;cursor:default}
 button:focus-visible,input:focus-visible{outline:3px solid var(--fokus);outline-offset:2px}
 .utama{width:100%;margin-top:16px;background:var(--merah);border-color:var(--merah);color:#fff;font-weight:800}
 .o{display:grid;gap:8px;margin-top:12px}
-.o.dua{grid-template-columns:1fr 1fr}
-.o button{display:flex;align-items:center;gap:12px;text-align:left}
-.o button::before{content:'';width:20px;height:20px;flex:none;border:2px solid var(--garis);border-radius:50%}
-.o button[aria-pressed=true]{border-color:var(--aksen);background:var(--pilih);font-weight:600}
-.o button[aria-pressed=true]::before{border:6px solid var(--aksen);background:#fff}
-img{max-width:100%;display:block;margin-top:12px}
-.o img{width:112px;min-width:0;margin:0 auto}
-.data{font-family:ui-monospace,monospace;font-size:1.1rem;overflow-wrap:anywhere;white-space:pre-wrap}
+.o.dua{grid-template-columns:repeat(2,minmax(0,1fr))}
+.o button{display:flex;align-items:center;gap:12px;text-align:left;min-width:0;overflow-wrap:anywhere}
+.o button::before{content:'';width:20px;height:20px;flex:none;border:2px solid #7b8494;border-radius:50%;background:#fff}
+.o button[aria-pressed=true]{border-color:var(--merah);background:var(--pilih);font-weight:600}
+.o button[aria-pressed=true]::before{border:6px solid var(--merah)}
+.o button:has(img){flex-direction:column;gap:6px;padding:10px}
+img{max-width:100%;height:auto;display:block;margin:12px auto 0;width:100%}
+.o img{width:112px;margin:0}
+.data{font:600 1.1rem/1.8 ui-monospace,monospace;overflow-wrap:anywhere;white-space:pre-wrap;background:var(--latar);border-radius:8px;padding:8px 12px}
 .hasil{margin:12px 0 0;font-weight:600}
-#bar{position:sticky;bottom:0;z-index:2;background:var(--kertas);border-top:1px solid var(--garis);padding:8px 16px calc(8px + env(safe-area-inset-bottom))}
+.hasil.benar{color:var(--hijau)}
+.hasil.salah{color:var(--merah)}
+.info{padding-left:20px;margin:0}
+.info li+li{margin-top:8px}
+#bar{position:sticky;bottom:0;z-index:2;background:var(--kertas);border-top:1px solid var(--garis);padding:8px 16px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -2px 8px #0001}
 #bar>div{max-width:608px;margin:auto;display:flex;align-items:center;gap:12px}
 #maju{flex:1;min-width:0;font-weight:600;font-size:.875rem}
-progress{width:100%;height:8px;accent-color:var(--aksen)}
-#putus{color:var(--aksen)}
-#pesan{position:fixed;left:12px;right:12px;bottom:12px;z-index:3;background:#1c2430;color:#fff;border:1px solid #fff6;padding:16px;border-radius:12px;max-width:616px;margin:auto}
+progress{display:block;width:100%;height:8px;margin-top:4px;accent-color:var(--merah)}
+#putus{color:var(--merah)}
+#pesan{position:fixed;left:12px;right:12px;bottom:12px;z-index:3;background:var(--tinta);color:#fff;padding:16px;border-radius:12px;max-width:616px;margin:auto;box-shadow:0 8px 24px #0004}
 dialog{width:min(92vw,420px);border:1px solid var(--garis);border-radius:12px;background:var(--kertas);color:var(--tinta);padding:20px}
 dialog::backdrop{background:#000a}
 dialog .utama{margin:8px 0 0}
@@ -53,6 +66,12 @@ dialog button{width:100%}
 [hidden]{display:none!important}
 video{width:48px;height:36px;object-fit:cover;border-radius:4px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.muat::before{content:'';display:block;width:32px;height:32px;margin:0 auto 12px;border:4px solid var(--garis);border-top-color:var(--merah);border-radius:50%;animation:putar 1s linear infinite}
+.muat{text-align:center}
+@keyframes putar{to{transform:rotate(1turn)}}
+@media(hover:hover){.o button:hover{border-color:var(--merah)}.utama:hover:enabled{background:var(--tua)}}
+@media(max-width:340px){.o.dua{gap:6px}.o button{padding:8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:3s!important}}
 </style>
 </head>
 <body>
@@ -65,7 +84,7 @@ video{width:48px;height:36px;object-fit:cover;border-radius:4px}
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbzJNHYyoXjgVSuxJ7iH9CHfewLlU7T5vaWnYJeyezH2gfxk15dDu3tiZNVz0Pz2ROVwRQ/exec';
 const $ = s => document.querySelector(s);
-let token = '', info, B = null, jawab = {}, keluar = 0, akhir = 0, jeda, cadang, sibuk = false, hilang = 0, wake, potret, sudahLatihan = new Set(), daftarSoal = [];
+let token = '', info, B = null, jawab = {}, keluar = 0, akhir = 0, jeda, cadang, sibuk = false, macet = false, sisaLalu = Infinity, hilang = 0, wake, potret, sudahLatihan = new Set(), daftarSoal = [];
 const simpanLokal = (k,v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 const ambilLokal = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 let kunci = ambilLokal('perangkat');
@@ -75,10 +94,15 @@ function el(tag, attr = {}, ...anak) {
   const e = Object.assign(document.createElement(tag), attr);
   e.append(...anak); return e;
 }
+function tampil(...isi) {
+  $('#isi').replaceChildren(...isi); scrollTo(0, 0);
+  const h = $('#isi h1'); if (h) { h.tabIndex = -1; h.focus({preventScroll:true}); }
+}
 function pesan(teks, tombol) {
   const p = $('#pesan'); p.replaceChildren(teks); p.hidden = false;
   p.append(el('button', {textContent:tombol || 'Mengerti', onclick:() => { p.hidden = true; if (B) layarPenuh(); }, style:'display:block;margin-top:8px'}));
-  p.querySelector('button').focus();
+  p.style.bottom = ($('#bar').hidden ? 12 : $('#bar').offsetHeight + 12) + 'px';
+  p.querySelector('button').focus({preventScroll:true});
 }
 async function api(aksi, tambah = {}, coba = 5) {
   for (let i = 0; i < coba; i++) {
@@ -118,6 +142,7 @@ function latihan(b) {
     q.o.forEach((teks, n) => {
       const t = el('button', {type:'button', onclick:() => {
         [...o.children].forEach(x => x.setAttribute('aria-pressed', x === t));
+        hasil.className = 'hasil' + (q.k === undefined ? '' : n === q.k ? ' benar' : ' salah');
         hasil.textContent = (q.k === undefined ? '' : n === q.k ? '✓ Benar. ' : '✗ Belum tepat, coba lagi. ') + (q.k === undefined || n === q.k ? q.p : '');
       }}, q.svg ? gambar(teks, 'Pilihan ' + (n + 1)) : teks);
       t.setAttribute('aria-pressed', false); o.append(t);
@@ -126,10 +151,9 @@ function latihan(b) {
     if (q.svg) isi.push(gambar(q.svg));
     return el('fieldset', {}, ...isi, o, hasil);
   });
-  $('#isi').replaceChildren(el('h1', {textContent:'Latihan ' + b.nama.toLowerCase()}),
+  tampil(el('h1', {textContent:'Latihan ' + b.nama.toLowerCase()}),
     el('p', {textContent:'Tidak dinilai dan belum dihitung waktunya.'}), ...kartu,
     el('button', {className:'utama', textContent:'Lanjut ke tes', onclick:() => { sudahLatihan.add(b.id); beranda(); }}));
-  scrollTo(0, 0);
 }
 function masuk() {
   const t = el('input', {type:'text', id:'t', maxLength:8, autocomplete:'off', spellcheck:false, enterKeyHint:'go'});
@@ -138,7 +162,10 @@ function masuk() {
   const s = el('input', {type:'checkbox', id:'s'});
   const galat = el('p', {className:'galat', role:'alert'});
   const b = el('button', {className:'utama', textContent:'Masuk'});
-  const salah = (teks, fokus) => { galat.textContent = teks; fokus.focus(); };
+  galat.id = 'galat'; t.setAttribute('aria-describedby', 'bantu galat');
+  t.oninput = () => { galat.textContent = ''; t.removeAttribute('aria-invalid'); };
+  s.onchange = () => galat.textContent = '';
+  const salah = (teks, fokus) => { galat.textContent = teks; if (fokus === t) t.setAttribute('aria-invalid', true); fokus.focus(); };
   const kirimToken = async e => {
     e.preventDefault();
     token = t.value.trim().toUpperCase(); galat.textContent = '';
@@ -151,22 +178,24 @@ function masuk() {
     info = r; await nyalakanKamera(); beranda();
   };
   $('#isi').replaceChildren(el('h1', {textContent:'Masukkan token Anda'}),
-    el('form', {className:'kartu', onsubmit:kirimToken}, el('label', {htmlFor:'t', textContent:'Token dari panitia'}), t,
+    el('form', {className:'kartu', onsubmit:kirimToken}, el('label', {htmlFor:'t', textContent:'Token dari panitia'}), t, el('p', {className:'bantu', id:'bantu', textContent:'8 karakter. Huruf besar atau kecil sama saja.'}),
       el('label', {className:'setuju'}, s, el('span', {textContent:'Saya mengerjakan sendiri. Saya setuju jawaban, catatan keluar halaman, dan foto kamera berkala disimpan untuk seleksi dan hanya dilihat panitia.'})), galat, b));
 }
 
 function beranda() {
-  B = null; $('#bar').hidden = true; $('#tanya').close(); $('#jam').className = ''; clearInterval(jeda); clearInterval(cadang); clearInterval(potret); $('#jam').textContent = '';
+  B = null; macet = false; $('#pesan').hidden = true; $('#bar').hidden = true; $('#tanya').close(); $('#jam').className = ''; clearInterval(jeda); clearInterval(cadang); clearInterval(potret); $('#jam').textContent = '';
   $('#judul').textContent = 'Seleksi Pegawai KDKMP';
-  if (info.ke < 0) { wake?.release(); $('#kamera').srcObject?.getTracks().forEach(t => t.stop()); $('#kamera').hidden = true; return $('#isi').replaceChildren(el('h1', {textContent:'Tes selesai'}), el('p', {textContent:'Semua jawaban sudah terkirim. Hasil disampaikan oleh panitia.'})); }
+  if (info.ke < 0) { wake?.release(); $('#kamera').srcObject?.getTracks().forEach(t => t.stop()); $('#kamera').hidden = true; return tampil(el('h1', {textContent:'Tes selesai'}), el('p', {textContent:'Semua jawaban sudah terkirim. Hasil disampaikan oleh panitia.'})); }
   const b = info.bagian[info.ke];
   if (b.latihan && !b.jalan && !sudahLatihan.has(b.id)) return latihan(b);
-  $('#isi').replaceChildren(el('h1', {textContent:`Halo, ${info.nama}`}),
-    el('p', {textContent:`Bagian ${info.ke + 1} dari ${info.bagian.length}: ${b.nama}. ${b.jumlah} soal, ${b.menit} menit.`}),
-    el('p', {textContent:b.id === 'kepribadian' ? 'Pilih yang paling sesuai dengan diri Anda. Tidak ada jawaban benar atau salah.' : b.id === 'teliti' ? 'Tentukan apakah dua data sama persis. Jawaban salah mengurangi nilai.' : 'Pilih satu jawaban untuk tiap soal.'}),
-    el('p', {textContent:'Jangan berpindah aplikasi atau tab. Keluar ketiga kali akan mengunci bagian ini. Waktu terus berjalan.'}),
+  tampil(el('h1', {textContent:`Halo, ${info.nama}`}),
+    el('div', {className:'kartu'}, el('h2', {textContent:`Bagian ${info.ke + 1} dari ${info.bagian.length}: ${b.nama}`}),
+      el('p', {textContent:`${b.jumlah} soal · ${b.menit} menit`}),
+      el('ul', {className:'info'},
+        el('li', {textContent:b.id === 'kepribadian' ? 'Pilih yang paling sesuai dengan diri Anda. Tidak ada jawaban benar atau salah.' : b.id === 'teliti' ? 'Tentukan apakah dua data sama persis. Jawaban salah mengurangi nilai.' : 'Pilih satu jawaban untuk tiap soal.'}),
+        el('li', {textContent:'Jangan berpindah aplikasi atau tab. Keluar ketiga kali akan mengunci bagian ini.'}),
+        el('li', {textContent:'Setelah dimulai, waktu terus berjalan.'}))),
     el('button', {className:'utama', textContent:b.jalan ? 'Lanjutkan bagian ini' : 'Mulai bagian ini', onclick:e => { e.target.disabled = true; e.target.textContent = 'Memuat soal…'; mulai(b); }}));
-  scrollTo(0, 0);
 }
 
 async function mulai(b) {
@@ -174,7 +203,9 @@ async function mulai(b) {
   const r = await api('mulai', {bagian:b.id});
   if (!r.soal) { if (r.ok) return segarkan(); beranda(); return pesan(r.pesan); }
   B = b;
-  const lokal = JSON.parse(ambilLokal(token + b.id) || '{}');
+  let lokal = {};
+  try { lokal = JSON.parse(ambilLokal(token + b.id)) || {}; } catch (e) {}
+  $('#pesan').hidden = true; sisaLalu = Infinity;
   jawab = {...r.jawab, ...lokal.jawab};
   keluar = Math.max(r.keluar, lokal.keluar || 0);
   akhir = Date.now() + r.sisa * 1000;
@@ -185,18 +216,20 @@ async function mulai(b) {
       const t = el('button', {type:'button', onclick:() => {
         jawab[q.id] = nilai; catat(); perbarui();
         [...o.children].forEach(x => x.setAttribute('aria-pressed', x === t));
+        o.parentElement.classList.add('terisi');
       }}, q.svg ? gambar(teks, 'Pilihan ' + (n + 1)) : teks);
       t.setAttribute('aria-pressed', jawab[q.id] === nilai);
       o.append(t);
     });
-    const isi = q.d1 ? [el('div', {textContent:`Soal ${i+1}`}), el('div', {className:'data', textContent:q.d1 + '\n' + q.d2})]
-                     : [el('div', {textContent:`${i+1}. ${q.t}`})];
+    const isi = q.d1 ? [el('div', {className:'no', textContent:`Soal ${i+1}`}), el('div', {className:'data', textContent:q.d1 + '\n' + q.d2})]
+                     : [el('div', {className:'no', textContent:`Soal ${i+1}`}), el('div', {textContent:q.t})];
     if (q.svg) isi.push(gambar(q.svg));
-    const f = el('fieldset', {id:'q' + i}, ...isi, o);
+    const f = el('fieldset', {id:'q' + i, className:jawab[q.id] ? 'terisi' : ''}, ...isi, o);
     f.setAttribute('aria-label', 'Soal ' + (i + 1));
     return f;
   }), el('button', {className:'utama', textContent:'Kirim bagian ini', onclick:konfirmasi}));
   daftarSoal = r.soal; $('#bar').hidden = false; perbarui();
+  $('#putus').textContent = navigator.onLine ? '' : '· Internet putus, jangan tutup halaman';
   scrollTo(0, 0);
   clearInterval(jeda); clearInterval(cadang);
   jeda = setInterval(detik, 500); detik();
@@ -211,7 +244,9 @@ const kirimCadangan = () => B && !sibuk && api('simpan', {bagian:B.id, jawab, ke
 function detik() {
   const s = Math.max(0, Math.round((akhir - Date.now()) / 1000));
   $('#jam').classList.toggle('kritis', s <= 60);
-  if (s === 300 || s === 60) $('#info').textContent = `Sisa waktu ${s / 60} menit.`;
+  $('#jam').classList.toggle('waspada', s <= 300 && s > 60);
+  for (const m of [300, 60]) if (sisaLalu > m && s <= m && s > 0) $('#info').textContent = `Sisa waktu ${m / 60} menit.`;
+  sisaLalu = s;
   $('#jam').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   if (!s) kirim();
 }
@@ -220,6 +255,7 @@ function perbarui() {
   $('#hitung').textContent = `Terjawab ${n} dari ${total}`;
   Object.assign($('#prog'), {max:total, value:n});
   $('#kosong').disabled = n === total;
+  $('#kosong').textContent = n === total ? 'Semua terisi' : 'Soal kosong';
 }
 function keKosong() {
   const semua = daftarSoal.map((q, i) => ({q, f:$('#q' + i)})).filter(x => !jawab[x.q.id]);
@@ -235,12 +271,12 @@ function konfirmasi() {
 }
 async function kirim() {
   if (!B || sibuk) return;
-  sibuk = true; clearInterval(jeda); $('#tanya').close(); $('#bar').hidden = true;
+  sibuk = true; macet = false; clearInterval(jeda); $('#jam').textContent = ''; $('#jam').className = ''; $('#tanya').close(); $('#bar').hidden = true;
   const data = {bagian:B.id, jawab, keluar};
-  $('#isi').replaceChildren(el('p', {textContent:'Mengirim jawaban. Jangan tutup halaman ini.'}));
+  tampil(el('p', {className:'muat', role:'status', textContent:'Mengirim jawaban. Jangan tutup halaman ini.'}));
   const r = await api('kirim', data);
   sibuk = false;
-  if (!r.ok) return $('#isi').replaceChildren(el('p', {textContent:r.pesan}), el('button', {className:'utama', textContent:'Kirim ulang', onclick:kirim}));
+  if (!r.ok) { macet = true; return tampil(el('h1', {textContent:'Jawaban belum terkirim'}), el('p', {role:'alert', textContent:r.pesan}), el('button', {className:'utama', textContent:'Kirim ulang', onclick:kirim})); }
   B = null; clearInterval(cadang); clearInterval(potret);
   segarkan();
 }
@@ -251,8 +287,8 @@ async function segarkan() {
 }
 
 function catatKeluar() {
-  if (!B || sibuk || Date.now() - hilang < 2000) return;
-  hilang = Date.now(); keluar++; catat();
+  if (!B || sibuk || macet || Date.now() - hilang < 2000) return;
+  hilang = Date.now(); keluar++; catat(); $('#tanya').close();
   if (keluar >= 3) { pesan('Anda keluar 3 kali. Bagian ini dikirim dan dikunci.'); return kirim(); }
   kirimCadangan();
   pesan(`Anda keluar dari halaman tes (${keluar} dari 3). Kejadian ini dicatat.`, 'Kembali mengerjakan');
@@ -265,7 +301,7 @@ $('#kosong').onclick = keKosong;
 $('#batal').onclick = () => $('#tanya').close();
 $('#ya').onclick = kirim;
 addEventListener('offline', () => $('#putus').textContent = '· Internet putus, jangan tutup halaman');
-addEventListener('online', () => { $('#putus').textContent = ''; kirimCadangan(); });
+addEventListener('online', () => { $('#putus').textContent = ''; if (macet) kirim(); else kirimCadangan(); });
 masuk();
 </script>
 </body>
