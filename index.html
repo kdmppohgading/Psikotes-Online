@@ -24,6 +24,8 @@ fieldset{background:var(--kertas);border:0;border-radius:10px;margin:0 0 14px;pa
 .o button[aria-pressed=true]{border-color:var(--merah);background:#fdecee;font-weight:600}
 img{max-width:100%;display:block}
 .o img{width:96px}
+.hasil{margin:10px 0 0;font-weight:600}
+.hasil:empty{display:none}
 #pesan{position:fixed;left:12px;right:12px;bottom:12px;z-index:3;background:var(--tinta);color:#fff;padding:14px;border-radius:10px;max-width:616px;margin:auto}
 [hidden]{display:none!important}
 video{width:48px;height:36px;object-fit:cover;border-radius:4px}
@@ -36,7 +38,7 @@ video{width:48px;height:36px;object-fit:cover;border-radius:4px}
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbzJNHYyoXjgVSuxJ7iH9CHfewLlU7T5vaWnYJeyezH2gfxk15dDu3tiZNVz0Pz2ROVwRQ/exec';
 const $ = s => document.querySelector(s);
-let token = '', info, B = null, jawab = {}, keluar = 0, akhir = 0, jeda, cadang, sibuk = false, hilang = 0, wake, potret, sudahLatihan = false;
+let token = '', info, B = null, jawab = {}, keluar = 0, akhir = 0, jeda, cadang, sibuk = false, hilang = 0, wake, potret, sudahLatihan = new Set();
 const simpanLokal = (k,v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 const ambilLokal = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 let kunci = ambilLokal('perangkat');
@@ -80,16 +82,26 @@ function foto() {
   c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
   api('foto', {foto:c.toDataURL('image/jpeg', .5).split(',')[1]}, 1);
 }
-function latihan() {
-  $('#isi').replaceChildren(el('h1', {textContent:'Latihan dulu'}), el('p', {textContent:'Tiga soal ini tidak dinilai.'}),
-    ...info.latihan.map(q => {
-      const hasil = el('p', {role:'status'}), o = el('div', {className:'o'});
-      ['A','B','C','D'].forEach(h => o.append(el('button', {textContent:q['opsi_' + h.toLowerCase()], onclick:() => {
-        hasil.textContent = h === q.kunci ? 'Benar.' : `Belum tepat. Jawabannya: ${q['opsi_' + q.kunci.toLowerCase()]}.`;
-      }})));
-      return el('fieldset', {}, q.soal, o, hasil);
-    }),
-    el('button', {className:'utama', textContent:'Selesai latihan', onclick:() => { sudahLatihan = true; beranda(); }}));
+const gambar = s => el('img', {src:'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s), alt:'Gambar soal'});
+function latihan(b) {
+  $('#judul').textContent = 'Latihan: ' + b.nama;
+  const kartu = b.latihan.map((q, i) => {
+    const hasil = el('p', {role:'status', className:'hasil'}), o = el('div', {className:q.d1 ? 'o dua' : 'o'});
+    q.o.forEach((teks, n) => {
+      const t = el('button', {type:'button', onclick:() => {
+        [...o.children].forEach(x => x.setAttribute('aria-pressed', x === t));
+        hasil.textContent = (q.k === undefined ? '' : n === q.k ? '✓ Benar. ' : '✗ Belum tepat, coba lagi. ') + (q.k === undefined || n === q.k ? q.p : '');
+      }}, q.svg ? gambar(teks) : teks);
+      t.setAttribute('aria-pressed', false); o.append(t);
+    });
+    const isi = q.d1 ? [el('div', {textContent:q.d1}), el('div', {textContent:q.d2})] : [el('div', {textContent:`${i + 1}. ${q.t}`})];
+    if (q.svg) isi.push(gambar(q.svg));
+    return el('fieldset', {}, ...isi, o, hasil);
+  });
+  $('#isi').replaceChildren(el('h1', {textContent:'Latihan ' + b.nama.toLowerCase()}),
+    el('p', {textContent:'Tidak dinilai dan belum dihitung waktunya.'}), ...kartu,
+    el('button', {className:'utama', textContent:'Lanjut ke tes', onclick:() => { sudahLatihan.add(b.id); beranda(); }}));
+  scrollTo(0, 0);
 }
 function masuk() {
   const t = el('input', {type:'text', id:'t', maxLength:8, autocomplete:'off'});
@@ -108,9 +120,9 @@ function masuk() {
 function beranda() {
   B = null; clearInterval(jeda); clearInterval(cadang); clearInterval(potret); $('#jam').textContent = '';
   $('#judul').textContent = 'Seleksi Pegawai KDKMP';
-  if (info.ke === 0 && !sudahLatihan) return latihan();
   if (info.ke < 0) { wake?.release(); $('#kamera').srcObject?.getTracks().forEach(t => t.stop()); $('#kamera').hidden = true; return $('#isi').replaceChildren(el('h1', {textContent:'Tes selesai'}), el('p', {textContent:'Semua jawaban sudah terkirim. Hasil disampaikan oleh panitia.'})); }
   const b = info.bagian[info.ke];
+  if (b.latihan && !b.jalan && !sudahLatihan.has(b.id)) return latihan(b);
   $('#isi').replaceChildren(el('h1', {textContent:`Halo, ${info.nama}`}),
     el('p', {textContent:`Bagian ${info.ke + 1} dari ${info.bagian.length}: ${b.nama}. ${b.jumlah} soal, ${b.menit} menit.`}),
     el('p', {textContent:b.id === 'kepribadian' ? 'Pilih yang paling sesuai dengan diri Anda. Tidak ada jawaban benar atau salah.' : b.id === 'teliti' ? 'Tentukan apakah dua data sama persis. Jawaban salah mengurangi nilai.' : 'Pilih satu jawaban untuk tiap soal.'}),
@@ -128,7 +140,6 @@ async function mulai(b) {
   keluar = Math.max(r.keluar, lokal.keluar || 0);
   akhir = Date.now() + r.sisa * 1000;
   $('#judul').textContent = b.nama;
-  const gambar = s => el('img', {src:'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s), alt:'Gambar soal'});
   $('#isi').replaceChildren(...r.soal.map((q, i) => {
     const o = el('div', {className:q.d1 ? 'o dua' : 'o'});
     q.o.forEach(([nilai, teks]) => {
