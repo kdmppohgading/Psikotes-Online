@@ -23,7 +23,7 @@ fieldset{background:var(--kertas);border:0;border-radius:10px;margin:0 0 14px;pa
 .o button{text-align:left}
 .o button[aria-pressed=true]{border-color:var(--merah);background:#fdecee;font-weight:600}
 img{max-width:100%;display:block}
-.o img{width:96px}
+.o img{width:96px;margin:auto}
 .hasil{margin:10px 0 0;font-weight:600}
 .hasil:empty{display:none}
 #pesan{position:fixed;left:12px;right:12px;bottom:12px;z-index:3;background:var(--tinta);color:#fff;padding:14px;border-radius:10px;max-width:616px;margin:auto}
@@ -86,7 +86,7 @@ const gambar = s => el('img', {src:'data:image/svg+xml;charset=utf-8,' + encodeU
 function latihan(b) {
   $('#judul').textContent = 'Latihan: ' + b.nama;
   const kartu = b.latihan.map((q, i) => {
-    const hasil = el('p', {role:'status', className:'hasil'}), o = el('div', {className:q.d1 ? 'o dua' : 'o'});
+    const hasil = el('p', {role:'status', className:'hasil'}), o = el('div', {className:q.d1 || q.svg ? 'o dua' : 'o'});
     q.o.forEach((teks, n) => {
       const t = el('button', {type:'button', onclick:() => {
         [...o.children].forEach(x => x.setAttribute('aria-pressed', x === t));
@@ -141,7 +141,7 @@ async function mulai(b) {
   akhir = Date.now() + r.sisa * 1000;
   $('#judul').textContent = b.nama;
   $('#isi').replaceChildren(...r.soal.map((q, i) => {
-    const o = el('div', {className:q.d1 ? 'o dua' : 'o'});
+    const o = el('div', {className:q.d1 || q.svg ? 'o dua' : 'o'});
     q.o.forEach(([nilai, teks]) => {
       const t = el('button', {type:'button', onclick:() => {
         jawab[q.id] = nilai; catat();
